@@ -2,9 +2,9 @@ import Foundation
 
 /// Global constants shared across the Monobrowse app, Share Extension, and tests.
 public enum MonobrowseConstants: Sendable {
-    public static let appGroupID = "group.com.monobrowse.shared"
+    public static let appGroupID = "group.com.airikura.monobrowse.shared"
     public static let urlScheme = "monobrowse"
-    public static let overrideProductID = "com.monobrowse.override.10min"
+    public static let overrideProductID = "com.airikura.monobrowse.override.10min"
 
     /// Fixed 20-minute daily browsing budget (in seconds). Not user-editable.
     public static let dailyBudgetSeconds: Int = 1_200

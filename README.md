@@ -10,9 +10,9 @@ Monobrowse is a utility-only, low-dopamine iOS 17+ (Swift 6, SwiftUI) web browse
 
 | Target | Bundle ID | Purpose |
 | --- | --- | --- |
-| `Monobrowse` | `com.monobrowse.app` | Main iOS SwiftUI application (single-tab, monochrome WebKit engine, time budgeting, friction paywall, built-in QR scanner). |
-| `OpenLinkShareExtension` | `com.monobrowse.app.share` | Monochrome iOS Share Sheet extension (`Open in Monobrowse`) accepting `public.url` and plain-text `http`/`https` links, forwarding via `monobrowse://open?url=<encoded>` with an App Group handoff fallback (`group.com.monobrowse.shared`). |
-| `MonobrowseTests` | `com.monobrowse.app.tests` | XCTest suite covering time budgeting, anti-tampering, WebKit grayscale/blocklist/resolver logic, QR payload parsing, and friction paywall rules. |
+| `Monobrowse` | `com.airikura.monobrowse` | Main iOS SwiftUI application (single-tab, monochrome WebKit engine, time budgeting, friction paywall, built-in QR scanner). |
+| `OpenLinkShareExtension` | `com.airikura.monobrowse.share` | Monochrome iOS Share Sheet extension (`Open in Monobrowse`) accepting `public.url` and plain-text `http`/`https` links, forwarding via `monobrowse://open?url=<encoded>` with an App Group handoff fallback (`group.com.airikura.monobrowse.shared`). |
+| `MonobrowseTests` | `com.airikura.monobrowse.tests` | XCTest suite covering time budgeting, anti-tampering, WebKit grayscale/blocklist/resolver logic, QR payload parsing, and friction paywall rules. |
 
 ### Directory Structure
 
@@ -32,6 +32,8 @@ Monobrowse/
 │   ├── QR/               # VisionKit DataScannerViewController + AVFoundation + Simulator fallback
 │   ├── Settings/         # Read-only budget display, search engine selector, lockable domain blocklist
 │   └── Onboarding/       # Interactive Screen Time companion setup checklist
+├── Assets.xcassets/
+│   └── AppIcon.appiconset/
 ├── Resources/
 │   └── Monobrowse.storekit
 ├── Info.plist
@@ -62,7 +64,7 @@ MonobrowseTests/
   - Autoplay, Picture-in-Picture, fullscreen video, pull-to-refresh, multi-tab windows (`target="_blank"` redirects in-place), and URL autocomplete suggestions are all disabled.
   - Pre-packaged `WKContentRuleList` + navigation interception blocks infinite-scroll domains (`instagram.com`, `tiktok.com`, `x.com`, `twitter.com`, `reddit.com`, `youtube.com`, `facebook.com`, `threads.net`) with a one-way **Lock Blocklist On** option.
 - **Friction Paywall (StoreKit 2)**
-  - Consumable IAP `com.monobrowse.override.10min` (**$1.99 USD** — *"10 Extra Minutes"*, expires at 4:00 AM, no rollover).
+  - Consumable IAP `com.airikura.monobrowse.override.10min` (**$1.99 USD** — *"10 Extra Minutes"*, expires at 4:00 AM, no rollover).
   - Requires either a continuous **5.0-second press-and-hold** or typing the exact phrase **`I need this`** (autocorrect disabled) before invoking StoreKit purchase.
 
 ---
@@ -109,7 +111,7 @@ xcodebuild \
 
 The shared `Monobrowse` scheme (`Monobrowse.xcodeproj/xcshareddata/xcschemes/Monobrowse.xcscheme`) is pre-configured with `Monobrowse/Resources/Monobrowse.storekit`, defining:
 
-- **Product ID**: `com.monobrowse.override.10min`
+- **Product ID**: `com.airikura.monobrowse.override.10min`
 - **Type**: Consumable
 - **Reference / Display Name**: `10 Extra Minutes`
 - **Price**: `$1.99 USD`
@@ -138,19 +140,36 @@ To prevent bypassing Monobrowse with Safari or re-installing other browsers, use
 
 ---
 
-## App Store & Default Browser (`com.apple.developer.web-browser`) Submission Checklist
+## TestFlight & App Store / Default Browser (`com.apple.developer.web-browser`) Checklist
+
+### Quick TestFlight Archive Steps
+
+1. **Create the App Record in App Store Connect**
+   - Register Bundle IDs `com.airikura.monobrowse` (app) and `com.airikura.monobrowse.share` (Share Extension) with App Group `group.com.airikura.monobrowse.shared` and Keychain Sharing group `$(AppIdentifierPrefix)com.airikura.monobrowse.shared` in the Apple Developer Portal.
+   - Create an App Store Connect app record bound to `com.airikura.monobrowse`.
+   - Create Consumable In-App Purchase `com.airikura.monobrowse.override.10min` (`10 Extra Minutes`, `$1.99` USD).
+2. **Select Signing Team in Xcode**
+   - Open `Monobrowse.xcodeproj`, select **Signing & Capabilities** on both `Monobrowse` and `OpenLinkShareExtension`, and assign your Apple Developer Team (Automatic Signing is pre-configured).
+   - Ensure `MARKETING_VERSION` (`1.0`) and `CURRENT_PROJECT_VERSION` (`1`) stay matched across both targets when bumping builds.
+3. **Archive & Upload**
+   - Select **Any iOS Device (arm64)** and run **Product → Archive** (or `xcodebuild -project Monobrowse.xcodeproj -scheme Monobrowse -configuration Release -destination 'generic/platform=iOS' archive -archivePath build/Monobrowse.xcarchive`).
+   - Open Xcode **Organizer → Distribute App → App Store Connect → Upload**. (`ITSAppUsesNonExemptEncryption = false` and the opaque 1024×1024 monochrome `AppIcon` are already configured.)
+   - Once processed in App Store Connect, add internal/external testers under **TestFlight**.
+
+### Default Browser (`com.apple.developer.web-browser`) Submission Checklist
 
 Apple requires explicit approval for the Default Browser entitlement (`com.apple.developer.web-browser`). Before submitting for App Store review:
 
 ### 1. Entitlements & Signing
 - [ ] Set your Apple Developer `DEVELOPMENT_TEAM` in Xcode Signing & Capabilities for `Monobrowse` and `OpenLinkShareExtension`.
-- [ ] Register App Group `group.com.monobrowse.shared` and Keychain Sharing group in the Apple Developer Portal and associate both targets.
+- [ ] Register App Group `group.com.airikura.monobrowse.shared` and Keychain Sharing group in the Apple Developer Portal and associate both targets.
 - [ ] Request the `com.apple.developer.web-browser` entitlement via Apple's [Default Browser Entitlement Request](https://developer.apple.com/contact/request/default-browser-entitlement/) and add `<key>com.apple.developer.web-browser</key><true/>` to `Monobrowse/Monobrowse.entitlements` once granted.
 - [ ] Enable iCloud / CloudKit capability (Private Database) for cross-reinstall / cross-device ledger sync.
 
 ### 2. Strict Default Browser Privacy Compliance
 Apple automatically rejects Default Browser candidates that declare restricted privacy usage descriptions or unrelated capabilities. Verify `Monobrowse/Info.plist` complies:
 - [x] `CFBundleURLTypes` registers custom scheme `monobrowse` as well as `http` and `https`.
+- [x] `ITSAppUsesNonExemptEncryption` is set to `false` for TestFlight / App Store export compliance.
 - [x] `NSCameraUsageDescription` is present and scoped strictly to QR code scanning.
 - [x] **No** `NSPhotoLibraryUsageDescription` or `NSPhotoLibraryAddUsageDescription`.
 - [x] **No** always-on Location usage (`NSLocationAlwaysAndWhenInUseUsageDescription` / `NSLocationAlwaysUsageDescription`).
@@ -163,6 +182,6 @@ Apple automatically rejects Default Browser candidates that declare restricted p
 - [x] Does not display third-party ads, tracking SDKs, or non-browser content feeds.
 
 ### 4. StoreKit 2 & App Store Connect Configuration
-- [ ] Create Consumable In-App Purchase `com.monobrowse.override.10min` (`10 Extra Minutes`, Tier / $1.99 USD) in App Store Connect.
+- [ ] Create Consumable In-App Purchase `com.airikura.monobrowse.override.10min` (`10 Extra Minutes`, Tier / $1.99 USD) in App Store Connect.
 - [ ] Include clear review notes explaining the intentional 20-minute daily budget, 5-minute ephemeral sessions, forced grayscale rendering, and deliberate 5-second hold / `"I need this"` confirmation friction before the optional `$1.99` override purchase.
 - [ ] Attach the privacy nutrition label declaring zero third-party tracking and non-persistent browsing data.

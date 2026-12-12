@@ -24,7 +24,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>com.monobrowse.app.deeplink</string>
+			<string>com.airikura.monobrowse.deeplink</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>monobrowse</string>
@@ -34,7 +34,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>com.monobrowse.app.web</string>
+			<string>com.airikura.monobrowse.web</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>http</string>
@@ -44,6 +44,8 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

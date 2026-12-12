@@ -4,11 +4,11 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.monobrowse.shared</string>
+		<string>group.com.airikura.monobrowse.shared</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.monobrowse.shared</string>
+		<string>$(AppIdentifierPrefix)com.airikura.monobrowse.shared</string>
 	</array>
 </dict>
 </plist>
