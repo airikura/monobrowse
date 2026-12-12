@@ -112,7 +112,7 @@ final class PaywallAndQRTests: XCTestCase {
         let store = PaywallStore(startTransactionListener: false)
 
         XCTAssertEqual(store.productID, MonobrowseConstants.overrideProductID)
-        XCTAssertEqual(store.productID, "com.monobrowse.override.10min")
+        XCTAssertEqual(store.productID, "com.airikura.monobrowse.override.10min")
         XCTAssertNil(store.product)
         XCTAssertEqual(store.displayPrice, "$1.99")
         XCTAssertFalse(store.isLoadingProduct)
