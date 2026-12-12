@@ -41,10 +41,16 @@ public final class CloudKitLedgerSync: CloudKitLedgerSyncing {
 
     private let containerIdentifier: String?
     private let allowInSimulator: Bool
+    private let isEnabled: Bool
 
-    public init(containerIdentifier: String? = nil, allowInSimulator: Bool = false) {
+    public init(
+        containerIdentifier: String? = nil,
+        allowInSimulator: Bool = false,
+        isEnabled: Bool = (Bundle.main.object(forInfoDictionaryKey: "MonobrowseCloudKitEnabled") as? Bool) ?? false
+    ) {
         self.containerIdentifier = containerIdentifier
         self.allowInSimulator = allowInSimulator
+        self.isEnabled = isEnabled
     }
 
     public func fetchLedger() async -> DailyLedger? {
@@ -105,6 +111,13 @@ public final class CloudKitLedgerSync: CloudKitLedgerSyncing {
     }
 
     private func availablePrivateDatabase() -> CKDatabase? {
+        // CloudKit throws an uncatchable Obj-C CKException if CKContainer is accessed
+        // without the com.apple.developer.icloud-services entitlement on a physical device.
+        // Only enable once iCloud/CloudKit capability & container are provisioned.
+        guard isEnabled else {
+            return nil
+        }
+
         // Never touch CKContainer during unit tests where provisioning/entitlements are absent.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
             return nil
