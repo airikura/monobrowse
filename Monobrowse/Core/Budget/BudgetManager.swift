@@ -183,7 +183,9 @@ public final class BudgetManager: BudgetControlling {
         }
 
         isSessionActive = true
-        sessionRemainingSeconds = MonobrowseConstants.sessionLimitSeconds
+        if sessionRemainingSeconds <= 0 {
+            sessionRemainingSeconds = MonobrowseConstants.sessionLimitSeconds
+        }
         fractionalActiveSeconds = 0
         backgroundedAtUptime = nil
         lastTickUptime = isAppInBackground ? nil : currentUptime
@@ -203,7 +205,6 @@ public final class BudgetManager: BudgetControlling {
 
         tickerHandle.cancel()
         isSessionActive = false
-        sessionRemainingSeconds = MonobrowseConstants.sessionLimitSeconds
         warningLevel = .none
         lastTickUptime = nil
         fractionalActiveSeconds = 0
@@ -332,6 +333,9 @@ public final class BudgetManager: BudgetControlling {
                 calendar: calendar,
                 resetHour: MonobrowseConstants.resetHourLocal
             )
+            if !isSessionActive {
+                sessionRemainingSeconds = MonobrowseConstants.sessionLimitSeconds
+            }
             persistLedger()
             updateWarningLevel()
             triggerBackgroundCloudSync()

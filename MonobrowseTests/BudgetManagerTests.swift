@@ -331,6 +331,72 @@ final class BudgetManagerTests: XCTestCase {
         XCTAssertEqual(manager.dailyRemainingSeconds, 1_170)
     }
 
+    func testReturningHomePreservesPausedSessionTimerUntilExpiryOrDailyReset() {
+        var now = makeDate(year: 2026, month: 4, day: 12, hour: 15, minute: 0, second: 0)
+        var uptime: TimeInterval = 2_000
+        let store = InMemoryLedgerStore()
+
+        let manager = BudgetManager(
+            store: store,
+            cloudSync: NoOpCloudKitLedgerSync(),
+            calendar: utcCalendar,
+            nowProvider: { now },
+            uptimeProvider: { uptime },
+            autoStartTicker: false,
+            launchArguments: []
+        )
+
+        var sessionExpiredCount = 0
+        manager.onSessionExpired = { sessionExpiredCount += 1 }
+
+        // Browse for 90s -> 210s remaining in session.
+        XCTAssertTrue(manager.startSession())
+        uptime += 90
+        now = now.addingTimeInterval(90)
+        manager.tick()
+        XCTAssertEqual(manager.sessionRemainingSeconds, 210)
+        XCTAssertEqual(manager.dailyRemainingSeconds, 1_110)
+
+        // Tap Close (return to in-app Home): session pauses at 210s and does NOT reset to 300s.
+        manager.endSession()
+        XCTAssertFalse(manager.isSessionActive)
+        XCTAssertEqual(manager.sessionRemainingSeconds, 210)
+        XCTAssertEqual(manager.warningLevel, .none)
+
+        // Sitting on Home for 2 minutes does not tick down either timer.
+        uptime += 120
+        now = now.addingTimeInterval(120)
+        manager.tick()
+        XCTAssertEqual(manager.sessionRemainingSeconds, 210)
+        XCTAssertEqual(manager.dailyRemainingSeconds, 1_110)
+
+        // Open another URL from Home: resumes at 210s instead of restarting at 300s.
+        XCTAssertTrue(manager.startSession())
+        XCTAssertEqual(manager.sessionRemainingSeconds, 210)
+
+        // Finish the remaining 210s -> 5-minute auto-close triggers and resets session to 300s.
+        uptime += 210
+        now = now.addingTimeInterval(210)
+        manager.tick()
+        XCTAssertEqual(sessionExpiredCount, 1)
+        XCTAssertFalse(manager.isSessionActive)
+        XCTAssertEqual(manager.sessionRemainingSeconds, 300)
+        XCTAssertEqual(manager.dailyRemainingSeconds, 900)
+
+        // Start another partial session (50s used -> 250s left), return Home, then cross 4:00 AM reset.
+        XCTAssertTrue(manager.startSession())
+        uptime += 50
+        now = now.addingTimeInterval(50)
+        manager.tick()
+        manager.endSession()
+        XCTAssertEqual(manager.sessionRemainingSeconds, 250)
+
+        now = makeDate(year: 2026, month: 4, day: 13, hour: 4, minute: 0, second: 0)
+        manager.refreshDailyResetIfNeeded()
+        XCTAssertEqual(manager.sessionRemainingSeconds, 300)
+        XCTAssertEqual(manager.dailyRemainingSeconds, 1_200)
+    }
+
     // MARK: - 2FA Background Grace Window
 
     func testBackgroundGraceWindowUnder30sAndUpTo60sPreservesSession() {

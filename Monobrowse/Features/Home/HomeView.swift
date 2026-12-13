@@ -80,7 +80,7 @@ public struct HomeView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            Text("Daily \(BudgetManager.formatMMSS(budgetManager.dailyRemainingSeconds))")
+            Text(homeBudgetPillText)
                 .font(MonoTheme.timerFont)
                 .foregroundStyle(MonoTheme.primaryText)
                 .padding(.horizontal, 10)
@@ -197,6 +197,14 @@ public struct HomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("scanQRButton")
+    }
+
+    private var homeBudgetPillText: String {
+        let dailyText = "Daily \(BudgetManager.formatMMSS(budgetManager.dailyRemainingSeconds))"
+        if budgetManager.sessionRemainingSeconds < MonobrowseConstants.sessionLimitSeconds {
+            return "Session \(BudgetManager.formatMMSS(budgetManager.sessionRemainingSeconds)) | \(dailyText)"
+        }
+        return dailyText
     }
 
     private func submitCurrentInput() {
